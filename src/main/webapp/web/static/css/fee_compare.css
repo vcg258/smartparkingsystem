@@ -1,0 +1,271 @@
+/* ============================================================
+ * 주변 요금 비교 (/setting 모달)
+ * Bootstrap 5.3.2 컴포넌트를 그대로 쓰고, 색만 프로젝트 토큰으로 덮어씀.
+ * 범위: #feeCompareModal 내부 + 여는 버튼(.fc-open-btn) 한정 (A 방식)
+ * 토큰(--primary 등)은 setting.css :root 에 정의된 것을 사용
+ * ============================================================ */
+
+/* === 여는 버튼 (설정 제목 줄) ============================== */
+.fc-open-btn {
+    --bs-btn-color: var(--primary);
+    --bs-btn-border-color: var(--primary);
+    --bs-btn-hover-color: var(--primary);
+    --bs-btn-hover-bg: var(--primary-pale);
+    --bs-btn-hover-border-color: var(--primary);
+    --bs-btn-active-color: var(--primary);
+    --bs-btn-active-bg: var(--primary-pale);
+    --bs-btn-active-border-color: var(--primary-hover);
+    --bs-btn-focus-shadow-rgb: 74, 118, 197;
+    --bs-btn-bg: var(--bg-card);
+    padding: 10px 28px;
+    font-size: 16px;
+    font-weight: bold;
+    font-family: var(--font-sans);
+    border-radius: var(--radius-sm);
+}
+
+/* === 모달 안 Bootstrap 변수 덮어쓰기 ======================== */
+#feeCompareModal {
+    --bs-primary: var(--primary);
+    --bs-primary-rgb: 74, 118, 197;
+    --bs-primary-bg-subtle: var(--primary-pale);
+    --bs-primary-text-emphasis: #2f5394;
+    --bs-body-font-family: var(--font-sans);
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+}
+
+#feeCompareModal .modal-content {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 60px rgba(30, 50, 100, 0.18);
+}
+
+#feeCompareModal .modal-header {
+    align-items: flex-start;
+    padding: 20px 24px 16px;
+}
+
+#feeCompareModal .modal-title {
+    color: var(--text-strong);
+    font-size: 19px;
+}
+
+#feeCompareModal .fc-subtitle {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+#feeCompareModal .modal-body {
+    padding: 20px 24px;
+}
+
+#feeCompareModal .btn-primary {
+    --bs-btn-bg: var(--primary);
+    --bs-btn-border-color: var(--primary);
+    --bs-btn-hover-bg: var(--primary-hover);
+    --bs-btn-hover-border-color: var(--primary-hover);
+    --bs-btn-active-bg: var(--primary-hover);
+    --bs-btn-active-border-color: var(--primary-hover);
+    --bs-btn-disabled-bg: var(--primary-light);
+    --bs-btn-disabled-border-color: var(--primary-light);
+    --bs-btn-focus-shadow-rgb: 74, 118, 197;
+    font-weight: bold;
+}
+
+#feeCompareModal .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.25rem rgba(74, 118, 197, 0.2);
+}
+
+/* === 범례 ================================================== */
+.fc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.fc-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.fc-swatch {
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.fc-swatch-range { width: 18px; height: 8px; border-radius: 4px; background: var(--border-mid); }
+.fc-swatch-avg   { width: 2px;  height: 14px; background: var(--text-strong); }
+.fc-swatch-ours  { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px var(--primary-pale); }
+
+/* === 항목별 비교 (한 줄 = 한 항목) ========================== *
+ * [항목/표본] [우리·평균 금액] [최저~최고 막대] [평균 대비 배지]  */
+.fc-metrics {
+    border-top: 1px solid var(--border);
+}
+
+.fc-metric {
+    display: grid;
+    grid-template-columns: 120px 170px minmax(200px, 1fr) 110px;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.fc-metric-label {
+    font-weight: bold;
+    color: var(--text-strong);
+}
+
+.fc-metric-sample {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--text-muted);
+}
+
+.fc-metric-values {
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+.fc-ours {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.fc-avg {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.fc-metric-badge {
+    text-align: right;
+}
+
+.fc-metric-badge .badge {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 10px;
+}
+
+/* --- 최저~최고 막대 --- */
+.fc-range {
+    position: relative;
+    height: 44px;
+}
+
+.fc-range-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+}
+
+.fc-range-band {
+    position: absolute;
+    top: 12px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border-mid);
+}
+
+.fc-range-avg {
+    position: absolute;
+    top: 7px;
+    width: 2px;
+    height: 18px;
+    margin-left: -1px;
+    background: var(--text-strong);
+}
+
+.fc-range-ours {
+    position: absolute;
+    top: 10px;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-pale), 0 1px 3px rgba(30, 50, 100, 0.3);
+}
+
+.fc-range-min,
+.fc-range-max {
+    position: absolute;
+    top: 26px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.fc-range-min { transform: translateX(-50%); }
+.fc-range-max { transform: translateX(-50%); }
+
+/* === 주변 주차장 목록 ======================================= */
+.fc-lots {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.fc-lots thead th {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.fc-lots td {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.fc-lot-name {
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.fc-lot-addr {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* === 하단 출처 ============================================= */
+#feeCompareModal .modal-footer {
+    padding: 12px 24px;
+    background: var(--bg-subtle);
+    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+}
+
+.fc-source {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* === 좁은 화면: 막대를 아래 줄로 ========================== */
+@media (max-width: 991.98px) {
+    .fc-metric {
+        grid-template-columns: 1fr auto;
+        gap: 8px 16px;
+    }
+    .fc-metric-values { text-align: right; }
+    .fc-range { grid-column: 1 / -1; }
+    .fc-metric-badge { grid-column: 1 / -1; text-align: left; }
+}

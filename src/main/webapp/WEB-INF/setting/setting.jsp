@@ -14,6 +14,7 @@
     <title>스마트 주차 관리 시스템 - 설정</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<%=request.getContextPath()%>/web/static/css/setting.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/web/static/css/fee_compare.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<%=request.getContextPath()%>/web/static/js/setting/setting.js"></script>
     <% if (noPolicy) { %>
@@ -30,7 +31,11 @@
     <form name="setting" action="/setting" method="post" class="setup-area" onsubmit="return prepareSubmit()">
         <div class="title-bar">
             설정 관리 - 요금 및 할인 정책
-            <button class="save-btn" type="button" onclick="clickSubmit()">저장하기</button>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary fc-open-btn" type="button"
+                        data-bs-toggle="modal" data-bs-target="#feeCompareModal">주변 요금 비교</button>
+                <button class="save-btn" type="button" onclick="clickSubmit()">저장하기</button>
+            </div>
         </div>
 
         <div class="card">
@@ -119,6 +124,77 @@
                 <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">
                     확인 후 설정하기
                 </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 주변 요금 비교 모달 (공공데이터 전국주차장정보표준데이터) -->
+<div class="modal fade" id="feeCompareModal" tabindex="-1" aria-labelledby="feeCompareModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-lg-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold" id="feeCompareModalLabel">주변 주차장 요금 비교</h5>
+                    <p class="fc-subtitle mb-0">지금 저장된 요금 정책을 같은 지역 유료 주차장과 비교해요.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+
+            <div class="modal-body">
+                <form class="mb-4" id="fc-search" novalidate>
+                    <label for="fc-region" class="form-label fw-semibold">비교할 지역</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="fc-region" maxlength="50"
+                               placeholder="예: 강남구 역삼동" aria-describedby="fc-region-help">
+                        <button class="btn btn-primary px-4" type="submit">비교하기</button>
+                    </div>
+                    <div id="fc-region-help" class="form-text">
+                        입력한 단어가 주소에 모두 들어간 주차장과 비교해요. 동까지 입력하면 더 가까운 곳끼리 비교돼요.
+                    </div>
+                </form>
+
+                <!-- 상태 안내 (지역 미입력 / 결과 없음 / 키 없음 / 동기화 중 / API 오류) -->
+                <div id="fc-alert"></div>
+
+                <!-- 항목별 비교 -->
+                <section id="fc-metrics-section" aria-labelledby="fc-metrics-title" hidden>
+                    <h6 class="fw-bold mb-1" id="fc-metrics-title"></h6>
+                    <p class="fc-legend mb-3">
+                        <span class="fc-legend-item"><span class="fc-swatch fc-swatch-range"></span>지역 최저~최고</span>
+                        <span class="fc-legend-item"><span class="fc-swatch fc-swatch-avg"></span>지역 평균</span>
+                        <span class="fc-legend-item"><span class="fc-swatch fc-swatch-ours"></span>우리 주차장</span>
+                    </p>
+                    <ul class="list-unstyled fc-metrics mb-0" id="fc-metrics"></ul>
+                </section>
+
+                <!-- 주변 주차장 목록 -->
+                <section class="mt-4" id="fc-lots-section" aria-labelledby="fc-lots-title" hidden>
+                    <h6 class="fw-bold mb-2" id="fc-lots-title">주변 유료 주차장 (1시간 요금 낮은 순)</h6>
+                    <div class="table-responsive fc-lots">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th scope="col">주차장</th>
+                                <th scope="col">구분</th>
+                                <th scope="col" class="text-end">면수</th>
+                                <th scope="col">요금 기준</th>
+                                <th scope="col" class="text-end">1시간</th>
+                                <th scope="col" class="text-end">월 정기권</th>
+                            </tr>
+                            </thead>
+                            <tbody id="fc-lots"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="modal-footer justify-content-between">
+                <div class="fc-source">
+                    출처: 공공데이터포털 「전국주차장정보표준데이터」<br>
+                    <span id="fc-source-meta"></span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="fc-sync-btn" hidden>공공데이터 다시 받기</button>
             </div>
         </div>
     </div>
