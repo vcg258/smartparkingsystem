@@ -69,4 +69,88 @@ class FeeCalculatorServiceTest {
                 () -> assertEquals(2500, charge1)
         );
     }
+
+    @Test
+    @DisplayName("공공데이터: 기본 30분 1,000원 + 10분당 500원이면 1시간 2,500원")
+    void chargeForTest() {
+        Integer charge = feeCalculatorService.chargeFor(
+                60,
+                30,
+                1000,
+                10,
+                500
+        );
+
+        assertEquals(2500, charge);
+    }
+
+    @Test
+    @DisplayName("기본요금 없음 null 반환")
+    void chargeForTestIsOne() {
+        Integer charge = feeCalculatorService.chargeFor(
+                60,
+                30,
+                null,
+                10,
+                500
+        );
+
+        assertNull(charge);
+    }
+
+    @Test
+    @DisplayName("기본시간 없음 null 반환")
+    void chargeForTestIsTwo() {
+        Integer charge = feeCalculatorService.chargeFor(
+                60,
+                null,
+                1000,
+                10,
+                500
+        );
+
+        assertNull(charge);
+    }
+
+    @Test
+    @DisplayName("추가 정보 없음 + 기본시간으로 부족 null 반환")
+    void chargeForTestIsThree() {
+        Integer charge = feeCalculatorService.chargeFor(
+                60,
+                30,
+                1000,
+                null,
+                null
+        );
+
+        assertNull(charge);
+    }
+
+    @Test
+    @DisplayName("추가 정보 없음 + 기본시간으로 충분 기본 가격 반환")
+    void chargeForTestIsFour() {
+        Integer charge = feeCalculatorService.chargeFor(
+                60,
+                60,
+                1000,
+                null,
+                null
+        );
+
+        assertEquals(1000, charge);
+    }
+
+    @Test
+    @DisplayName("추가 단위 시간이 0이면 계산 불가 null")
+    void chargeForTestIsFive() {
+        Integer charge = feeCalculatorService.chargeFor(
+                60,
+                30,
+                1000,
+                0,
+                500
+        );
+
+        assertNull(charge);
+    }
 }

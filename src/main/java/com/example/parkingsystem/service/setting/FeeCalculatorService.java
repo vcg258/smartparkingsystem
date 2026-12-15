@@ -27,4 +27,43 @@ public enum FeeCalculatorService {
         int extraUnits = (int) Math.ceil((double) extraSeconds / extraTimeSec);
         return basicCharge + extraUnits * extraCharge;
     }
+
+    /**
+     * 공공 데이터에서 받아온 값들을 기준으로 계산
+     *
+     * @param minutes 분
+     * @param basicTime 기본 시간
+     * @param basicCharge 기본 요금
+     * @param addUnitTime 추가 시간
+     * @param addUnitCharge 추가 요금
+     * @return 공공 데이터값 기준 계산한 주차 요금
+     */
+    public Integer chargeFor(
+            int minutes,
+            Integer basicTime,
+            Integer basicCharge,
+            Integer addUnitTime,
+            Integer addUnitCharge
+    ) {
+        if (basicCharge == null || basicTime == null) {
+            return null;
+        }
+        if (minutes <= basicTime) {
+            return basicCharge;
+        }
+        if (addUnitTime == null || addUnitCharge == null) {
+            return null;
+        }
+        if (addUnitTime <= 0) {
+            return null;
+        }
+        return calcBaseFeeOnly(
+                minutes * 60L,
+                0,
+                basicTime * 60,
+                basicCharge,
+                addUnitTime * 60,
+                addUnitCharge
+        );
+    }
 }
