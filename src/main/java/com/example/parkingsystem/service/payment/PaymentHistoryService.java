@@ -6,6 +6,7 @@ import com.example.parkingsystem.dao.member.MembersDAO;
 import com.example.parkingsystem.dao.payment.PaymentHistoryDAO;
 import com.example.parkingsystem.dao.setting.PaymentInfoDAO;
 import com.example.parkingsystem.dto.payment.PaymentHistoryDTO;
+import com.example.parkingsystem.service.setting.FeeCalculatorService;
 import com.example.parkingsystem.util.MapperUtil;
 import com.example.parkingsystem.vo.main.ParkingHistoryVO;
 import com.example.parkingsystem.vo.member.MembersVO;
@@ -31,6 +32,7 @@ public enum PaymentHistoryService {
     // 싱글턴 작업으로 한번만 불러와서 사용하다보니 한번 정책 변경후에는 서버재실행 전까진 적용안됨 수정완료
     //    private final PaymentInfoVO paymentInfoVO;
     private final ModelMapper modelMapper;
+    private final FeeCalculatorService feeCalculatorService;
 
     PaymentHistoryService() {
         paymentHistoryDAO = new PaymentHistoryDAO();
@@ -38,24 +40,12 @@ public enum PaymentHistoryService {
         membersDAO = new  MembersDAO();
         paymentInfoDAO = new PaymentInfoDAO();
         modelMapper = MapperUtil.INSTANCE.getInstance();
+        feeCalculatorService = FeeCalculatorService.INSTANCE;
     }
 
     // 출차 시간(현재)
     // *** 상수로 선언해서 출차 시간이 고정돼 음수 나오는 현상 -> 출차 실패 오류 뜨는 원인
     // private final LocalDateTime exitTime = LocalDateTime.now();
-
-    /**
-     * JS의 calculateBaseFeeOnly() 이식
-     * 초 단위 계산으로 freeTime=0 설정 시 분 단위와의 차이 문제 해결
-     */
-    private int calcBaseFeeOnly(long seconds, int freeTimeSec, int basicTimeSec,
-                                int basicCharge, int extraTimeSec, int extraCharge) {
-        if (seconds < freeTimeSec) return 0;
-        if (seconds <= basicTimeSec) return basicCharge;
-        long extraSeconds = seconds - basicTimeSec;
-        int extraUnits = (int) Math.ceil((double) extraSeconds / extraTimeSec);
-        return basicCharge + extraUnits * extraCharge;
-    }
 
     /**
      * JS의 calculateParkingCharge() 이식 — 날짜별 maxCharge cap 처리
@@ -88,20 +78,20 @@ public enum PaymentHistoryService {
         int preTotal;
         if (diffDays == 0) {
             long totalSeconds = Duration.between(entryTime, exitTime).toSeconds();
-            preTotal = calcBaseFeeOnly(totalSeconds, freeTimeSec, basicTimeSec, basicCharge, extraTimeSec, extraCharge);
+            preTotal = feeCalculatorService.calcBaseFeeOnly(totalSeconds, freeTimeSec, basicTimeSec, basicCharge, extraTimeSec, extraCharge);
             if (preTotal > maxCharge) preTotal = maxCharge;
         } else {
             // 첫날: 자정까지 남은 시간(초)
             long day1Seconds = (long)(1440 - (entryTime.getHour() * 60 + entryTime.getMinute())) * 60;
             int day1Charge = Math.min(
-                    calcBaseFeeOnly(day1Seconds, freeTimeSec, basicTimeSec, basicCharge, extraTimeSec, extraCharge),
+                    feeCalculatorService.calcBaseFeeOnly(day1Seconds, freeTimeSec, basicTimeSec, basicCharge, extraTimeSec, extraCharge),
                     maxCharge);
             // 중간 날짜
             int middleCharge = (int)(diffDays - 1) * maxCharge;
             // 마지막날: 자정부터 출차까지(초)
             long lastDaySeconds = (long)(exitTime.getHour() * 60 + exitTime.getMinute()) * 60;
             int lastDayCharge = Math.min(
-                    calcBaseFeeOnly(lastDaySeconds, freeTimeSec, basicTimeSec, basicCharge, extraTimeSec, extraCharge),
+                    feeCalculatorService.calcBaseFeeOnly(lastDaySeconds, freeTimeSec, basicTimeSec, basicCharge, extraTimeSec, extraCharge),
                     maxCharge);
             preTotal = day1Charge + middleCharge + lastDayCharge;
         }
