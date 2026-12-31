@@ -51,7 +51,7 @@ public enum MailService {
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");
 
-        log.info("AuthEmail : 호스트 {}, 포트 {}, 유저 {}, 패스 {}", host, port, user, pass);
+        log.info("AuthEmail : 호스트 {}, 포트 {}", host, port);
 
         // 로드된 user와 pass를 사용해 인증 세션 생성
         Session session = Session.getInstance(props, new Authenticator() {
@@ -111,7 +111,7 @@ public enum MailService {
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");
 
-        log.info("AuthPw 호스트 {}, 포트 {}, 유저 {}, 패스 {}", host, port, user, pass);
+        log.info("AuthPw 호스트 {}, 포트 {}", host, port);
 
         // 로드된 user와 pass를 사용해 인증 세션 생성
         Session session = Session.getInstance(props, new Authenticator() {

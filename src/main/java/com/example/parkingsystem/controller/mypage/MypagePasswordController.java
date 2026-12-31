@@ -60,6 +60,7 @@ public class MypagePasswordController extends HttpServlet {
                 .build();
 
         adminService.modifyAdmin(modifiedAdmin);
+        adminService.modifyUUID(AdminDTO.builder().adminId(adminId).build()); // 기존 자동 로그인 해제
         log.info("마이페이지 비밀번호 변경 완료 adminId={}", adminId);
         resp.setStatus(HttpServletResponse.SC_OK);
     }

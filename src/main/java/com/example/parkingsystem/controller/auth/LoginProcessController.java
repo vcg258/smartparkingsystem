@@ -27,9 +27,10 @@ public class LoginProcessController extends HttpServlet {
                 if ("rememberMe".equals(cookie.getName())) {
                     String uuid = cookie.getValue();
                     AdminDTO adminDTO = adminService.getAdminByUuid(uuid);
-                    if (adminDTO != null) {
+                    if (adminDTO != null && adminDTO.isActive()) {
                         log.info("자동 로그인 성공 adminId={}", adminDTO.getAdminId());
                         HttpSession session = req.getSession();
+                        req.changeSessionId(); // 로그인 전 세션 ID 재사용 방지
                         session.setAttribute("adminId", adminDTO.getAdminId());
                         if (paymentInfoService.getInfo() == null) {
                             log.info("자동 로그인 후 정책 없음 -> setting 페이지로 리다이렉트 adminId={}", adminDTO.getAdminId());

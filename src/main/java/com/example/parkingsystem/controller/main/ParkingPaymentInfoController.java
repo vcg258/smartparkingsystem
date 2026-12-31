@@ -4,6 +4,7 @@ import com.example.parkingsystem.dto.main.ParkingHistoryDTO;
 import com.example.parkingsystem.dto.payment.PaymentHistoryDTO;
 import com.example.parkingsystem.service.main.ParkingHistoryService;
 import com.example.parkingsystem.service.payment.PaymentHistoryService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -18,6 +19,7 @@ import java.io.IOException;
 public class ParkingPaymentInfoController extends HttpServlet {
     private final ParkingHistoryService parkingService = ParkingHistoryService.INSTANCE;
     private final PaymentHistoryService paymentHistoryService = PaymentHistoryService.INSTANCE;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // 카드 클릭(출차) 시 Java에서 계산한 미리보기 요금 반환
     @Override
@@ -45,21 +47,21 @@ public class ParkingPaymentInfoController extends HttpServlet {
             boolean isMember = "월정액 회원 할인 (100%)".equals(result.getDiscountName());
 
             resp.getWriter().write(
-                "{\"carNum\": \""        + result.getCarNum()        + "\"" +
+                "{\"carNum\": "        + objectMapper.writeValueAsString(result.getCarNum()) +
                 ", \"inTime\": \""       + result.getEntryTime()     + "\"" +
                 ", \"outTime\": \""      + result.getExitTime()      + "\"" +
                 ", \"totalMinutes\": "   + result.getTotalMinutes()  +
                 ", \"baseCharge\": "     + result.getBaseCharge()    +
                 ", \"extraCharge\": "    + result.getExtraCharge()   +
                 ", \"discountAmount\": " + result.getDiscountAmount()+
-                ", \"discountName\": \"" + result.getDiscountName()  + "\"" +
+                ", \"discountName\": " + objectMapper.writeValueAsString(result.getDiscountName()) +
                 ", \"isMember\": "       + isMember                  +
                 ", \"finalCharge\": "    + result.getFinalCharge()   + "}"
             );
         } catch (Exception e) {
             log.error("getPaymentInfo 에러", e);
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            resp.getWriter().write("{\"error\": \"" + e.getMessage() + "\"}");
+            resp.getWriter().write("{\"error\": \"서버 내부 오류\"}");
         }
     }
 }

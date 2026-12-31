@@ -79,8 +79,7 @@ public class StatisticController extends HttpServlet {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             objectMapper.writeValue(response.getWriter(), Map.of(
                     "error", true,
-                    "message", e.getMessage() == null ? "알 수 없는 오류" : e.getMessage(),
-                    "cause", e.getClass().getName()
+                    "message", "서버 내부 오류"
             ));
         }
     }

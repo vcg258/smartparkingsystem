@@ -1,11 +1,11 @@
 package com.example.parkingsystem.controller.auth;
 
 import com.example.parkingsystem.dto.auth.AdminDTO;
-import com.example.parkingsystem.dto.auth.ValidationDTO;
 import com.example.parkingsystem.service.auth.AdminService;
 import com.example.parkingsystem.service.auth.ValidationService;
 import com.example.parkingsystem.service.setting.PaymentInfoService;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.util.UUID;
 
 @WebServlet("/login/otp")
 @Log4j2
@@ -42,7 +42,7 @@ public class LoginOtpController extends HttpServlet {
             return;
         }
 
-        String otpResult = validateOtp(tempAdminId, otpCode);
+        String otpResult = validationService.verifyOtp(tempAdminId, otpCode, req.getRemoteAddr());
         switch (otpResult) {
             case "Success" -> {
                 log.info("로그인 OTP 검증 성공 tempAdminId={}", tempAdminId);
@@ -51,6 +51,10 @@ public class LoginOtpController extends HttpServlet {
             case "Expired" -> {
                 log.warn("로그인 OTP 만료 tempAdminId={}", tempAdminId);
                 resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            }
+            case "Locked" -> {
+                log.warn("로그인 OTP 시도 횟수 초과 tempAdminId={}", tempAdminId);
+                resp.setStatus(429); // Too Many Requests
             }
             case "Fail" -> {
                 log.warn("로그인 OTP 불일치 tempAdminId={}", tempAdminId);
@@ -67,8 +71,15 @@ public class LoginOtpController extends HttpServlet {
     // 정책이 없는 경우 202로 응답 -> JS에서 setting 페이지로 이동
     private void completeLogin(HttpServletRequest req, HttpServletResponse resp, HttpSession session, String adminId)
             throws IOException {
+        req.changeSessionId(); // 로그인 전 세션 ID 재사용 방지
         session.setAttribute("adminId", adminId);
         session.removeAttribute("tempAdminId");
+
+        if (Boolean.TRUE.equals(session.getAttribute("rememberMe"))) {
+            issueRememberMeCookie(resp, adminId);
+        }
+        session.removeAttribute("rememberMe");
+
         adminService.renewalLog(adminId, req.getRemoteAddr());
 
         AdminDTO admin = adminService.getAdminById(adminId);
@@ -87,15 +98,23 @@ public class LoginOtpController extends HttpServlet {
         resp.setStatus(HttpServletResponse.SC_OK); // 200
     }
 
-    private String validateOtp(String adminId, String otpCode) {
-        ValidationDTO validationDTO = validationService.getOTP(adminId);
-        if (validationDTO == null) {
-            return "Error";
-        }
-        if (LocalDateTime.now().isAfter(validationDTO.getExpiredTime())) {
-            return "Expired";
-        }
-        return validationDTO.getOtpCode().equals(otpCode) ? "Success" : "Fail";
+    // 로그인 상태 유지를 선택한 경우 UUID 쿠키를 발급
+    private void issueRememberMeCookie(HttpServletResponse resp, String adminId) {
+        String uuid = UUID.randomUUID().toString();
+
+        AdminDTO adminDTO = AdminDTO.builder()
+                .adminId(adminId)
+                .uuid(uuid)
+                .build();
+
+        adminService.modifyUUID(adminDTO);
+
+        Cookie cookie = new Cookie("rememberMe", uuid);
+        cookie.setMaxAge(60 * 30);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        cookie.setAttribute("SameSite", "Lax");
+        resp.addCookie(cookie);
     }
 
     private String trim(String value) {

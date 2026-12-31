@@ -1,5 +1,6 @@
 <%@ page import="com.example.parkingsystem.service.auth.AdminService" %>
 <%@ page import="java.time.format.DateTimeFormatter" %>
+<%@ page import="com.example.parkingsystem.util.HtmlUtil" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -64,18 +65,18 @@
                     <div>
                         <div class="mb-3">
                             <label class="form-label">아이디</label>
-                            <input type="text" class="form-control" value="<%=adminId%>" disabled>
+                            <input type="text" class="form-control" value="<%=HtmlUtil.escape(adminId)%>" disabled>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">이름</label>
                             <input type="text" class="form-control"
-                                   value="<%=adminService.getAdminById(adminId).getAdminName()%>" disabled>
+                                   value="<%=HtmlUtil.escape(adminService.getAdminById(adminId).getAdminName())%>" disabled>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">이메일</label>
                             <div class="input-group">
                             <input type="email" class="form-control" id="email"
-                                   value="<%=adminService.getAdminById(adminId).getAdminEmail()%>">
+                                   value="<%=HtmlUtil.escape(adminService.getAdminById(adminId).getAdminEmail())%>">
                             <button type="button" class="btn btn-outline-primary" id="emailCertified" onclick="openEmailVerification()"> 인증하기 </button>
                             </div>
                         </div>

@@ -2,6 +2,9 @@
 <%@ page import="com.example.parkingsystem.dto.member.PageResponseDTO" %>
 <%@ page import="com.example.parkingsystem.dto.member.MembersDTO" %>
 <%@ page import="java.util.ArrayList" %>
+<%@ page import="java.net.URLEncoder" %>
+<%@ page import="java.nio.charset.StandardCharsets" %>
+<%@ page import="com.example.parkingsystem.util.HtmlUtil" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%
     MembersDTO membersDTO = (MembersDTO) request.getAttribute("memberDTO");
@@ -26,6 +29,11 @@
     String searchType = request.getParameter("searchType") == null ? "" : request.getParameter("searchType");
     String keyword = request.getParameter("keyword") == null ? "" : request.getParameter("keyword");
     String status = request.getParameter("status") == null ? "" : request.getParameter("status");
+
+    // 링크에 넣을 검색 조건
+    String searchTypeParam = URLEncoder.encode(searchType, StandardCharsets.UTF_8);
+    String keywordParam = URLEncoder.encode(keyword, StandardCharsets.UTF_8);
+    String statusParam = URLEncoder.encode(status, StandardCharsets.UTF_8);
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -96,7 +104,7 @@
                   class="d-flex justify-content-end align-items-center">
                 <input type="hidden" name="pageNum" value="1">
                 <input type="hidden" name="status"
-                       value="<%= request.getParameter("status") == null ? "" : request.getParameter("status") %>">
+                       value="<%= HtmlUtil.escape(status) %>">
                 <!-- 검색 타입 -->
                 <select id="searchType" name="searchType" class="form-select flex-shrink-0 me-2" style="width: 150px;">
                     <option value="carNum" <%= "carNum".equals(request.getParameter("searchType")) ? "selected" : "" %>>
@@ -113,7 +121,7 @@
                 <!-- 검색어 입력 창 -->
                 <div class="d-flex" style="gap: 10px;">
                     <input type="text" name="keyword" id="keyword" class="form-control me-2" style="width: 500px"
-                           value="<%= request.getParameter("keyword") == null ? "" : request.getParameter("keyword") %>"
+                           value="<%= HtmlUtil.escape(keyword) %>"
                            placeholder="검색어를 입력하세요">
                     <!-- 검색 버튼 -->
                     <button type="submit" class="btn btn-secondary flex-shrink-0" style="width: 80px">검색</button>
@@ -124,11 +132,11 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <!-- 회원 / 만료 회원 버튼 -->
             <div>
-                <a href="<%=request.getContextPath()%>/member_list?pageNum=1&searchType=<%=searchType%>&keyword=<%=keyword%>"
+                <a href="<%=request.getContextPath()%>/member_list?pageNum=1&searchType=<%=searchTypeParam%>&keyword=<%=keywordParam%>"
                    class="btn btn-outline-primary <%= (status == null || status.isEmpty()) ? "active" : "" %>">전체</a>
-                <a href="<%=request.getContextPath()%>/member_list?pageNum=1&status=active&searchType=<%=searchType%>&keyword=<%=keyword%>"
+                <a href="<%=request.getContextPath()%>/member_list?pageNum=1&status=active&searchType=<%=searchTypeParam%>&keyword=<%=keywordParam%>"
                    class="btn btn-outline-primary <%= "active".equals(status) ? "active" : "" %>">유효</a>
-                <a href="<%=request.getContextPath()%>/member_list?pageNum=1&status=expired&searchType=<%=searchType%>&keyword=<%=keyword%>"
+                <a href="<%=request.getContextPath()%>/member_list?pageNum=1&status=expired&searchType=<%=searchTypeParam%>&keyword=<%=keywordParam%>"
                    class="btn btn-outline-primary <%= "expired".equals(status) ? "active" : "" %>">만료</a>
             </div>
 
@@ -166,22 +174,22 @@
                 } else {
                     for (MembersDTO member : membersDTOList) {
                 %>
-                <tr onclick="openViewModal(
-                    <%= member.getMno() %>,
-                        `<%= member.getCarNum() %>`,
-                        `<%= member.getMemberName() %>`,
-                        `<%= member.getMemberPhone() %>`,
-                        `<%= member.getStartDate() %>`,
-                        `<%= member.getEndDate() %>`,
-                    <%= member.getMemberCharge() %>
-                        )">
+                <tr data-mno="<%= member.getMno() %>"
+                    data-car="<%= HtmlUtil.escape(member.getCarNum()) %>"
+                    data-name="<%= HtmlUtil.escape(member.getMemberName()) %>"
+                    data-phone="<%= HtmlUtil.escape(member.getMemberPhone()) %>"
+                    data-start="<%= member.getStartDate() %>"
+                    data-end="<%= member.getEndDate() %>"
+                    data-charge="<%= member.getMemberCharge() %>"
+                    onclick="openViewModal(this.dataset.mno, this.dataset.car, this.dataset.name, this.dataset.phone,
+                        this.dataset.start, this.dataset.end, this.dataset.charge)">
                     <td><%=n++%>
                     </td>
-                    <td><%=member.getCarNum()%>
+                    <td><%=HtmlUtil.escape(member.getCarNum())%>
                     </td>
-                    <td><%=member.getMemberName()%>
+                    <td><%=HtmlUtil.escape(member.getMemberName())%>
                     </td>
-                    <td><%=member.getMemberPhone()%>
+                    <td><%=HtmlUtil.escape(member.getMemberPhone())%>
                     </td>
                     <td><%=member.getStartDate()%>
                     </td>
@@ -226,7 +234,7 @@
                 <%
                     if (firstPage > 1) { // 화면의 첫 번째 페이지 번호가 1보다 크면
                 %>
-                <a href="<%=request.getContextPath()%>/member_list?pageNum=<%=(firstPage - 1)%>&searchType=<%=searchType%>&keyword=<%=keyword%>&status=<%=status%>"
+                <a href="<%=request.getContextPath()%>/member_list?pageNum=<%=(firstPage - 1)%>&searchType=<%=searchTypeParam%>&keyword=<%=keywordParam%>&status=<%=statusParam%>"
                    class="text-decoration-none fs-6 fw-semibold px-2"
                    style="color:#1e3a8a;">[
                     이전 ]</a>
@@ -236,7 +244,7 @@
                 <%
                     for (int i = firstPage; i <= lastPage; i++) {
                 %>
-                <a href="<%=request.getContextPath()%>/member_list?pageNum=<%=i%>&searchType=<%=searchType%>&keyword=<%=keyword%>&status=<%=status%>"
+                <a href="<%=request.getContextPath()%>/member_list?pageNum=<%=i%>&searchType=<%=searchTypeParam%>&keyword=<%=keywordParam%>&status=<%=statusParam%>"
                    class="text-decoration-none fs-6 fw-semibold text-success px-2">
                     <%
                         if (pageNum == i) {
@@ -258,7 +266,7 @@
                 <%
                     if (lastPage < totalPage) { // 화면의 마지막 페이지 번호가 총 페이지 수보다 작으면
                 %>
-                <a href="<%=request.getContextPath()%>/member_list?pageNum=<%=(lastPage + 1)%>&searchType=<%=searchType%>&keyword=<%=keyword%>&status=<%=status%>"
+                <a href="<%=request.getContextPath()%>/member_list?pageNum=<%=(lastPage + 1)%>&searchType=<%=searchTypeParam%>&keyword=<%=keywordParam%>&status=<%=statusParam%>"
                    class="text-decoration-none fs-6 fw-semibold px-2"
                    style="color:#1e3a8a;">[
                     다음 ]</a>
@@ -287,7 +295,7 @@
                         <div class="input-group">
                             <input type="text" name="carNum" placeholder="예: 12가3456" maxlength="8"
                                    class="form-control" id="newCarNumber"
-                                   value="<%= (checkResult != null && checkedMember != null) ? checkedMember.getCarNum() : ((checkResult != null && searchCarNum != null) ? searchCarNum : "") %>">
+                                   value="<%= HtmlUtil.escape((checkResult != null && checkedMember != null) ? checkedMember.getCarNum() : ((checkResult != null && searchCarNum != null) ? searchCarNum : "")) %>">
                             <button type="button" id="btn-check-member" class="btn btn-outline-primary"
                                     style="min-width: 150px">회원 확인
                             </button>
@@ -295,11 +303,11 @@
                         <!-- 회원 여부 확인 -->
                         <input type="hidden" id="checkResult" value="<%= checkResult != null ? checkResult : "" %>">
                         <input type="hidden" id="memberCar"
-                               value="<%= checkedMember != null ? checkedMember.getCarNum() : "" %>">
+                               value="<%= checkedMember != null ? HtmlUtil.escape(checkedMember.getCarNum()) : "" %>">
                         <input type="hidden" id="memberName"
-                               value="<%= checkedMember != null ? checkedMember.getMemberName() : "" %>">
+                               value="<%= checkedMember != null ? HtmlUtil.escape(checkedMember.getMemberName()) : "" %>">
                         <input type="hidden" id="memberPhone"
-                               value="<%= checkedMember != null ? checkedMember.getMemberPhone() : "" %>">
+                               value="<%= checkedMember != null ? HtmlUtil.escape(checkedMember.getMemberPhone()) : "" %>">
                         <input type="hidden" id="memberEnd"
                                value="<%= checkedMember != null ? checkedMember.getEndDate() : "" %>">
                         <input type="hidden" id="isExistingMember" value="">
@@ -307,13 +315,13 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">이름 (필수)</label>
                         <input type="text" name="memberName" placeholder="이름을 입력하세요" class="form-control"
-                               id="newName" value="<%= membersDTO != null ? membersDTO.getMemberName() : "" %>">
+                               id="newName" value="<%= membersDTO != null ? HtmlUtil.escape(membersDTO.getMemberName()) : "" %>">
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold">연락처 (필수)</label>
                         <input type="tel" name="memberPhone" placeholder="예: 010-1234-5678" maxlength="13"
                                oninput="autoHyphenPhone(this)" class="form-control" id="newPhone"
-                               value="<%= membersDTO != null ? membersDTO.getMemberPhone() : "" %>">
+                               value="<%= membersDTO != null ? HtmlUtil.escape(membersDTO.getMemberPhone()) : "" %>">
                     </div>
                     <div class="row g-2">
                         <div class="col-md-6 mb-3">
@@ -543,7 +551,7 @@
     String flashMsg = (String) session.getAttribute("flashMsg");
     if (flashMsg != null) {
 %>
-<div id="flashMessage" data-msg="<%= flashMsg %>"></div>
+<div id="flashMessage" data-msg="<%= HtmlUtil.escape(flashMsg) %>"></div>
 <%
         session.removeAttribute("flashMsg");
     }

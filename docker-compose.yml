@@ -1,20 +1,11 @@
 services:
 
-  jenkins:
-    image: jenkins/jenkins:lts
-    container_name: jenkins
-    restart: always
-    ports:
-      - 8080:8080
-    volumes:
-      - /var/jenkins_home:/var/jenkins_home
-
   mariadb:
     image: mariadb:11.4
     container_name: mariadb
     restart: always
     ports:
-      - 3306:3306
+      - 127.0.0.1:3306:3306 # 외부 공개 금지, SSH 터널로 접속
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}

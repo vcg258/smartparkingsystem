@@ -173,6 +173,8 @@ function submitStep3(event) {
             } else if (res.status === 403) {
                 clearInterval(timerInterval);
                 alert("[OTP Expired] 이전페이지로 돌아가 재발송해주세요.")
+            } else if (res.status === 429) {
+                alert("시도 횟수를 초과했습니다. 10분 후 다시 시도해주세요.")
             } else {
                 alert("[ERROR] 알 수 없는 오류")
             }

@@ -1,3 +1,4 @@
+<%@ page import="com.example.parkingsystem.util.HtmlUtil" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%
     String status = (String) request.getAttribute("status");
@@ -19,9 +20,9 @@
 <div class="parking-card <%=status%>"
      data-status="<%=status%>"
      data-id="<%=id%>"
-     data-car-num="<%=isOccupied ? car : ""%>"
+     data-car-num="<%=isOccupied ? HtmlUtil.escape(car) : ""%>"
      data-in-full-time="<%=timer%>"
-     data-car-type="<%=carType != null ? carType : ""%>"
+     data-car-type="<%=HtmlUtil.escape(carType)%>"
      data-park-no="<%=parkNo != null ? parkNo : ""%>"
      data-is-member="<%=Boolean.TRUE.equals(isMember) ? "true" : "false"%>">
 
@@ -29,7 +30,7 @@
     <!-- 출력용 -->
     <div class="box-id"><%=id%>
     </div>
-    <div class="box-car"><%=carNum%>
+    <div class="box-car"><%=HtmlUtil.escape(carNum)%>
     </div>
     <div class="box-time"><%=isOccupied ? "00:00" : ""%>
     </div>

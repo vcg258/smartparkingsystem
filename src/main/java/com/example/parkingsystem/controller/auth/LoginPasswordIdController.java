@@ -1,6 +1,5 @@
 package com.example.parkingsystem.controller.auth;
 
-import com.example.parkingsystem.service.auth.AdminService;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,9 +12,7 @@ import java.io.IOException;
 @Log4j2
 @WebServlet("/password/id")
 public class LoginPasswordIdController extends HttpServlet {
-    private final AdminService adminService = AdminService.INSTANCE;
-
-    // 비밀번호 재설정 대상 아이디가 존재하면 임시 세션 생성
+    // 비밀번호 재설정 대상 아이디를 임시 세션에 저장 (계정 존재 여부는 응답으로 알려주지 않음)
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String adminId = trim(req.getParameter("adminId"));
@@ -27,15 +24,10 @@ public class LoginPasswordIdController extends HttpServlet {
             return;
         }
 
-        if (adminService.getAdminById(adminId) == null) {
-            log.warn("비밀번호 재설정 아이디 확인 실패: 계정 없음 adminId={}", adminId);
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
-
         HttpSession session = req.getSession();
         session.setAttribute("logAdminId", adminId);
-        log.info("비밀번호 재설정 아이디 확인 성공 adminId={}", adminId);
+        session.removeAttribute("logEmail");
+        log.info("비밀번호 재설정 아이디 저장 adminId={}", adminId);
         resp.setStatus(HttpServletResponse.SC_OK);
     }
 
