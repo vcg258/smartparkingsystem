@@ -4,6 +4,7 @@ import com.example.parkingsystem.dto.main.ParkingHistoryDTO;
 import com.example.parkingsystem.dto.payment.PaymentHistoryDTO;
 import com.example.parkingsystem.service.main.ParkingHistoryService;
 import com.example.parkingsystem.service.payment.PaymentHistoryService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -18,6 +19,7 @@ import java.io.IOException;
 public class ParkingPaymentController extends HttpServlet {
     private final ParkingHistoryService parkingService = ParkingHistoryService.INSTANCE;
     private final PaymentHistoryService paymentHistoryService = PaymentHistoryService.INSTANCE;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // 정산완료 클릭 시 DB insert 후 영수증 데이터 반환
     @Override
@@ -56,14 +58,14 @@ public class ParkingPaymentController extends HttpServlet {
 
         resp.getWriter().write(
                 "{\"success\": true" +
-                        ", \"carNum\": \""       + carNum                    + "\"" +
+                        ", \"carNum\": "       + objectMapper.writeValueAsString(carNum) +
                         ", \"entryTime\": \""    + result.getEntryTime()     + "\"" +
                         ", \"exitTime\": \""     + result.getExitTime()      + "\"" +
                         ", \"totalMinutes\": "   + result.getTotalMinutes()  +
                         ", \"baseCharge\": "     + result.getBaseCharge()    +
                         ", \"extraCharge\": "    + result.getExtraCharge()   +
                         ", \"discountAmount\": " + result.getDiscountAmount()+
-                        ", \"discountName\": \"" + result.getDiscountName()  + "\"" +
+                        ", \"discountName\": " + objectMapper.writeValueAsString(result.getDiscountName()) +
                         ", \"finalCharge\": "    + result.getFinalCharge()   + "}"
         );
     }

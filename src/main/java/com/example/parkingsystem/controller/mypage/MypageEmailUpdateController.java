@@ -30,6 +30,12 @@ public class MypageEmailUpdateController extends HttpServlet {
             return;
         }
 
+        if (session.getAttribute("emailOtpVerified") == null) {
+            log.warn("마이페이지 이메일 변경 실패: OTP 인증 안 됨 adminId={}", adminId);
+            resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+
         AdminDTO admin = adminService.getAdminById(adminId);
         if (admin == null) {
             log.warn("마이페이지 이메일 변경 실패: 관리자 정보 없음 adminId={}", adminId);
@@ -41,10 +47,11 @@ public class MypageEmailUpdateController extends HttpServlet {
                 .adminId(adminId)
                 .password(admin.getPassword())
                 .adminEmail(newEmail)
-                .isPasswordReset(false)
+                .isPasswordReset(admin.isPasswordReset()) // 임시 비밀번호 상태는 비밀번호를 바꿔야 해제
                 .build();
 
         adminService.modifyAdmin(modifiedAdmin);
+        session.removeAttribute("emailOtpVerified");
         log.info("마이페이지 이메일 변경 완료 adminId={}", adminId);
         resp.setStatus(HttpServletResponse.SC_OK);
     }

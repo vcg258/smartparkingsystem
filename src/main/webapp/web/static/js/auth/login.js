@@ -135,6 +135,9 @@ function submitStep1(event) {
             } else if (res.status === 401) {
                 alert("아이디 또는 비밀번호가 잘못 되었습니다. 아이디와 비밀번호를 정확히 입력해 주세요.")
                 return;
+            } else if (res.status === 429) {
+                alert("시도 횟수를 초과했습니다. 10분 후 다시 시도해주세요.")
+                return;
             }
             goStep2();
         })
@@ -184,7 +187,6 @@ function submitStep3(event) {
     const otpCode = document.getElementById('otpCode').value;
 
     console.log("OTP 인증 요청");
-    console.log("OTP 입력:", otpCode);
 
     if (otpCode.length !== 6) {
         alert("6자리 인증번호를 입력해주세요.");
@@ -217,6 +219,8 @@ function submitStep3(event) {
             } else if (res.status === 403) {
                 clearInterval(timerInterval);
                 alert("[OTP Expired] 이전페이지로 돌아가 재발송해주세요.")
+            } else if (res.status === 429) {
+                alert("시도 횟수를 초과했습니다. 10분 후 다시 시도해주세요.")
             } else {
                 alert("[ERROR] 알 수 없는 오류")
             }

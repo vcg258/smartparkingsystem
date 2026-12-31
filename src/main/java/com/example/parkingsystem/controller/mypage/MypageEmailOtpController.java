@@ -1,6 +1,5 @@
 package com.example.parkingsystem.controller.mypage;
 
-import com.example.parkingsystem.dto.auth.ValidationDTO;
 import com.example.parkingsystem.service.auth.ValidationService;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -10,7 +9,6 @@ import jakarta.servlet.http.HttpSession;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 
 @Log4j2
 @WebServlet("/main/mypage/email/otp")
@@ -31,15 +29,20 @@ public class MypageEmailOtpController extends HttpServlet {
             return;
         }
 
-        String result = validateOtp(adminId, otpCode);
+        String result = validationService.verifyOtp(adminId, otpCode, req.getRemoteAddr());
         switch (result) {
             case "Success" -> {
+                session.setAttribute("emailOtpVerified", true); // 이메일 변경 단계에서 확인
                 log.info("마이페이지 이메일 OTP 검증 성공 adminId={}", adminId);
                 resp.setStatus(HttpServletResponse.SC_OK);
             }
             case "Expired" -> {
                 log.warn("마이페이지 이메일 OTP 만료 adminId={}", adminId);
                 resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            }
+            case "Locked" -> {
+                log.warn("마이페이지 이메일 OTP 시도 횟수 초과 adminId={}", adminId);
+                resp.setStatus(429); // Too Many Requests
             }
             case "Fail" -> {
                 log.warn("마이페이지 이메일 OTP 불일치 adminId={}", adminId);
@@ -50,17 +53,6 @@ public class MypageEmailOtpController extends HttpServlet {
                 resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             }
         }
-    }
-
-    private String validateOtp(String adminId, String otpCode) {
-        ValidationDTO validationDTO = validationService.getOTP(adminId);
-        if (validationDTO == null) {
-            return "Error";
-        }
-        if (LocalDateTime.now().isAfter(validationDTO.getExpiredTime())) {
-            return "Expired";
-        }
-        return validationDTO.getOtpCode().equals(otpCode) ? "Success" : "Fail";
     }
 
     private String trim(String value) {
