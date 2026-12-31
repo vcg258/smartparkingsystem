@@ -21,6 +21,7 @@ public enum ValidationService {
     private final ValidationDAO validationDAO;
     private final AdminService adminService;
     private final MailService mailService;
+    private final AttemptLimitService attemptLimitService;
     private final ModelMapper modelMapper;
     private final SecureRandom random; // 랜덤값 생성 변경(시큐리티)
 
@@ -29,6 +30,7 @@ public enum ValidationService {
         adminService = AdminService.INSTANCE;
         modelMapper = MapperUtil.INSTANCE.getInstance();
         mailService = MailService.INSTANCE;
+        attemptLimitService = AttemptLimitService.INSTANCE;
         random = new SecureRandom();
     }
 
@@ -44,7 +46,6 @@ public enum ValidationService {
         adminId = adminId.trim(); // 공백 제거
         String adminEmail = adminService.getAdminById(adminId).getAdminEmail();
         String otpCode = randomOTP();
-        log.info("OTP : {}", otpCode);
 
         if (adminId.equals("demo")) { // 포트폴리오용
             log.info("[ 테스트 ] 데모계정 OTP: 123456");
@@ -75,7 +76,6 @@ public enum ValidationService {
         String adminEmail = adminService.getAdminById(adminId).getAdminEmail();
         String uuid = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         String BCryptUuid = BCrypt.hashpw(uuid, BCrypt.gensalt(12));
-        log.info("UUID : {}", uuid);
 
         // TODO 테스트할때는 수정
         mailService.sendAuthPw(adminEmail, uuid);
@@ -86,11 +86,46 @@ public enum ValidationService {
                 .isPasswordReset(true)
                 .build();
         adminService.modifyAdmin(adminDTO);
+        adminService.modifyUUID(AdminDTO.builder().adminId(adminId).build()); // 기존 자동 로그인 해제
 
     }
 
     // 관리자 아이디로 OTP검색
     public ValidationDTO getOTP (String adminId) {
-        return modelMapper.map(validationDAO.selectOTPOne(adminId), ValidationDTO.class);
+        ValidationVO validationVO = validationDAO.selectOTPOne(adminId);
+
+        if (validationVO == null) {
+            return null;
+        }
+
+        return modelMapper.map(validationVO, ValidationDTO.class);
+    }
+
+    // OTP 검증 (Success, Expired, Fail, Locked, Error), 성공한 OTP는 다시 쓸 수 없음
+    public String verifyOtp(String adminId, String otpCode, String clientIp) {
+        String attemptKey = "otp:" + adminId + ":" + clientIp;
+
+        if (!attemptLimitService.tryAttempt(attemptKey)) {
+            return "Locked";
+        }
+
+        ValidationDTO validationDTO = getOTP(adminId);
+
+        if (validationDTO == null) {
+            return "Error";
+        }
+        if (LocalDateTime.now().isAfter(validationDTO.getExpiredTime())) {
+            return "Expired";
+        }
+        if (!validationDTO.getOtpCode().equals(otpCode)) {
+            return "Fail";
+        }
+        // 같은 OTP로 동시에 요청하면 먼저 만료시킨 쪽만 성공
+        if (!validationDAO.expireOTP(adminId)) {
+            return "Expired";
+        }
+
+        attemptLimitService.reset(attemptKey);
+        return "Success";
     }
 }

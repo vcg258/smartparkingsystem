@@ -52,4 +52,22 @@ public class ValidationDAO {
             throw new RuntimeException(e);
         } return null;
     }
+
+    // 유효한 OTP를 만료 처리, 만료시킨 OTP가 있으면 true
+    public boolean expireOTP(String adminId) {
+        String sql = "UPDATE validation SET expired_time = ? WHERE admin_id = ? AND expired_time > ?";
+        LocalDateTime now = LocalDateTime.now();
+
+        try {
+            @Cleanup Connection connection = ConnectionUtil.INSTANCE.getConnection();
+            @Cleanup PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            preparedStatement.setObject(1, now.minusMinutes(1));
+            preparedStatement.setString(2, adminId);
+            preparedStatement.setObject(3, now);
+
+            return preparedStatement.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

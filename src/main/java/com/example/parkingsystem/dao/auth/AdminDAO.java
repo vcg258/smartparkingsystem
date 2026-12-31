@@ -59,7 +59,7 @@ public class AdminDAO {
 
     // TODO 로그인 상태유지 UUID 추가
     public void updateUUID(AdminVO adminVO) {
-        String sql = "UPDATE admin SET uuid = ? WHERE admin_id = ?";
+        String sql = "UPDATE admin SET uuid = ?, last_login = last_login WHERE admin_id = ?";
         try {
             @Cleanup Connection connection = ConnectionUtil.INSTANCE.getConnection();
             @Cleanup PreparedStatement preparedStatement = connection.prepareStatement(sql);
@@ -72,7 +72,7 @@ public class AdminDAO {
     }
 
     public AdminVO selectUuid(String uuid) {
-        String sql = "SELECT admin_id, uuid FROM admin WHERE uuid = ?";
+        String sql = "SELECT admin_id, uuid, is_active FROM admin WHERE uuid = ?";
         try {
             @Cleanup Connection connection = ConnectionUtil.INSTANCE.getConnection();
             @Cleanup PreparedStatement preparedStatement = connection.prepareStatement(sql);
@@ -82,6 +82,7 @@ public class AdminDAO {
                 return AdminVO.builder()
                         .adminId(resultSet.getString("admin_id"))
                         .uuid(resultSet.getString("uuid"))
+                        .isActive(resultSet.getBoolean("is_active"))
                         .build();
             }
         } catch (SQLException e) {

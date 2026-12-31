@@ -1,3 +1,4 @@
+<%@ page import="com.example.parkingsystem.util.HtmlUtil" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -32,7 +33,7 @@
         </div>
         <div class="card-body">
             <p class="text-center mb-3" id="emailText">
-                <strong><%=email%>
+                <strong><%=HtmlUtil.escape(email)%>
                 </strong><br>
                 으로 인증번호를 전송했습니다.
             </p>
